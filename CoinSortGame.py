@@ -1,6 +1,6 @@
 import numpy as np
 from numpy import random
-
+import torch
 
 max_height: int = 10
 mh: int = max_height
@@ -77,26 +77,40 @@ class Board:
                 [int(new_coin_val)] + new.stacks[i]
         return new
 
-    def TorchBoard(self) -> torch:  
+    def TorchBoard(self) -> torch:
         return [[0] * (mh - len(self.stacks[i]))
-                    + [coin for coin in self.stacks[i]]
-                    for i in range(len(self.stacks))]
-                return str(np.array(padded_stacks).transpose())
+                + [coin for coin in self.stacks[i]]
+                for i in range(len(self.stacks))]
 
-#stack_count: int = int(input('How many coin slots would you like (1 to 10)? '))
-#difficulty_input: int = int(input('Please choose your difficulty (1 to 10): '))
-stack_count: int = 10
-difficulty_input: float = 1 
+
+# stack_count: int = int(input('How many coin slots would you like (1 to 10)? '))
+# difficulty_input: int = int(input('Please choose your difficulty (1 to 10): '))
+stack_count: int = 8
+difficulty_input: float = 1
 
 board: Board = Board(stacks=[[]] * stack_count,
                      difficulty=(difficulty_input - .5) / 10)
 board = board.deal().merge()
 print(board)
+print(board.TorchBoard())
 
 
-# Replace False with True in the following line to play game yourself 
+
+
+
+
+
+
+
+
+
+
+
+
+# Replace False with True in the following line to play game yourself
 while False:
-    user_input: str = input('Enter a move (e.g. 01 to move coins from column 0 to column 1, or \'deal\' to deal new coins, or \'merge\' to merge coins, or \'quit\' to exit): ')
+    user_input: str = input(
+        'Enter a move (e.g. 12 to move coins from column 1 to column 2, or \'deal\' to deal new coins, or \'merge\' to merge coins, or \'quit\' to exit): ')
     if user_input.lower() == 'quit':
         break
     if user_input.lower() == 'merge':
@@ -104,21 +118,13 @@ while False:
     elif user_input.lower() == 'deal':
         board = board.deal()
     elif len(user_input) == 2:
-        board = board.make_move(int(user_input[0]), int(user_input[1]))
+        board = board.make_move(int(user_input[0])-1, int(user_input[1])-1)
     else:
         i = int(user_input)
         j = int(
             input(f'To which column would you like to move the coins from column {i}? '))
-        board.make_move(i, j)
+        board.make_move(i-1, j-1)
     print(board)
-
-
-
-
-
-
-
-
 
     def score(self) -> float:
         base_score: float = 0
@@ -130,7 +136,6 @@ while False:
                 # * f_inverse(sum([f((mh / cmm)**(coin - 1)) for coin in stack]) / len(stack))
                 empty_cols -= 1
         return base_score + empty_cols * mh - sum([abs(max(self.stacks[i]) - i - 1) for i in range(len(self)) if self.stacks[i] != []])
-
 
     def greedy_AI_move(self):
         # chooses the score-optimizing next move, choosing randomly among ties
