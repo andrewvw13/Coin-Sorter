@@ -77,10 +77,16 @@ class Board:
                 [int(new_coin_val)] + new.stacks[i]
         return new
 
-stack_count: int = int(input('How many coin slots would you like (up to 9)? '))
-difficulty_input: int = int(input('Please choose your difficulty (1 to 10): '))
-# stack_count: int = 3
-# difficulty_input: float = 1 
+    def TorchBoard(self) -> torch:  
+        return [[0] * (mh - len(self.stacks[i]))
+                    + [coin for coin in self.stacks[i]]
+                    for i in range(len(self.stacks))]
+                return str(np.array(padded_stacks).transpose())
+
+#stack_count: int = int(input('How many coin slots would you like (1 to 10)? '))
+#difficulty_input: int = int(input('Please choose your difficulty (1 to 10): '))
+stack_count: int = 10
+difficulty_input: float = 1 
 
 board: Board = Board(stacks=[[]] * stack_count,
                      difficulty=(difficulty_input - .5) / 10)
@@ -88,29 +94,9 @@ board = board.deal().merge()
 print(board)
 
 
-user_input = 0
-if int(user_input) == 1:
-    old_board = board
-    board = board.deal().merge()
-    print(board)
-    print(f"move 0 : {int(np.floor(board.score()))}")
-    l = len(board)
-    i = 0
-    while sum(map(len, board.stacks)) < mh * l:
-        new_board = board.greedy_AI_move()
-        if str(new_board) == str(board) or str(new_board) == str(old_board):
-            print('deal')
-            old_board = board
-            board = board.deal().merge()
-        else:
-            old_board = board
-            board = new_board
-        print(board)
-        print(f"move {i} : {int(np.floor(board.score()))}")
-        i += 1
-
-while True:
-    user_input: str = input('Enter a move (e.g. 12 to move coins from column 1 to column 2, or \'deal\' to deal new coins, or \'merge\' to merge coins, or \'quit\' to exit): ')
+# Replace False with True in the following line to play game yourself 
+while False:
+    user_input: str = input('Enter a move (e.g. 01 to move coins from column 0 to column 1, or \'deal\' to deal new coins, or \'merge\' to merge coins, or \'quit\' to exit): ')
     if user_input.lower() == 'quit':
         break
     if user_input.lower() == 'merge':
@@ -118,12 +104,12 @@ while True:
     elif user_input.lower() == 'deal':
         board = board.deal()
     elif len(user_input) == 2:
-        board = board.make_move(int(user_input[0])-1, int(user_input[1])-1)
+        board = board.make_move(int(user_input[0]), int(user_input[1]))
     else:
         i = int(user_input)
         j = int(
             input(f'To which column would you like to move the coins from column {i}? '))
-        board.make_move(i-1, j-1)
+        board.make_move(i, j)
     print(board)
 
 
